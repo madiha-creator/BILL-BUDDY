@@ -69,10 +69,10 @@ h1 u{text-decoration:none;color:var(--tx);border-bottom:3px solid var(--a)}
 .kr{display:flex;gap:10px;margin-bottom:10px}
 .key{--c:#e8590c;position:relative;flex:1;height:calc(var(--w)*.16);border:0;border-radius:11px;cursor:pointer;color:#2a1200;font:800 calc(var(--w)*.055) var(--f);
 background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 76%,#000));box-shadow:0 7px 0 color-mix(in srgb,var(--c) 42%,#000),0 11px 12px #000a,inset 0 2px 1px #fff6;
-transition:transform .12s,box-shadow .12s;animation:drop .6s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i)*70ms + .8s)}
+transition:top .12s,box-shadow .12s;animation:drop .6s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i)*70ms + .8s)}
 .key small{position:absolute;bottom:calc(var(--w)*.013);left:0;right:0;font:700 max(6px,calc(var(--w)*.016))/1 var(--f);letter-spacing:.06em;opacity:.7}
 .key.dk{color:#f6d9bf}
-.key.down,.key:active{transform:translateY(6px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 42%,#000),0 2px 4px #000a,inset 0 2px 1px #fff4}
+.key.down,.key:active{top:6px;box-shadow:0 1px 0 color-mix(in srgb,var(--c) 42%,#000),0 2px 4px #000a,inset 0 2px 1px #fff4}
 .kr.s .key{height:calc(var(--w)*.1);font-size:calc(var(--w)*.033)}
 .kr.s .en{flex:2.6;font-size:calc(var(--w)*.018);letter-spacing:.06em;color:#e4e4e4}
 @keyframes drop{from{transform:translateY(-44px) scale(.7);opacity:0}}
@@ -121,7 +121,7 @@ th{color:var(--mut);font-weight:600;font-size:13px}.r{text-align:right}
 .bar{display:grid;grid-template-columns:130px 1fr 90px;gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
 .bar i{display:block;height:16px;border-radius:5px;background:linear-gradient(90deg,var(--a),#ffc04d)}
 pre{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:14px;font:13px/1.6 Consolas,monospace;white-space:pre-wrap;margin-bottom:12px}
-#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:var(--a);color:#1a1200;font-weight:700;padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;z-index:99;pointer-events:none}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:var(--a);color:#1a1200;font-weight:700;padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;z-index:400;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;color:var(--mut);padding:30px;border-top:1px solid var(--line);font-size:13px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lid,.key,.dev,.coil{animation:none}.key{transition:none}}
@@ -138,9 +138,15 @@ body.noauth{overflow:hidden}
 [hidden]{display:none!important}
 .lnk{background:none;border:0;color:var(--a);cursor:pointer;font:600 13px var(--f);padding:12px 0 0}
 .lnk:hover{text-decoration:underline}
-#vbar{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:85;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:min(94vw,660px);background:var(--card);border:1px solid var(--a);border-radius:12px;padding:10px 14px;font-size:13px;box-shadow:0 8px 30px #0006}
-#vbar b{color:var(--a);word-break:break-all}
-#vHide{padding:0 4px;font-size:20px;color:var(--mut);line-height:1}
+#vbar{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:20px;background:#000b}
+.vcard{position:relative;width:min(420px,100%)}
+.vcard h3{margin:0 0 8px;font-size:20px}
+.vcard p{color:var(--mut);font-size:14px;line-height:1.5}
+.vcard b{color:var(--a);word-break:break-all}
+.vbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#vMsg{margin-top:12px;min-height:18px;font-size:13px}
+#vHide{position:absolute;top:10px;right:14px;padding:0;font-size:24px;color:var(--mut);line-height:1}
+#vChip{border-color:var(--a);color:var(--a)}
 .who{font-size:13px;color:var(--mut);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:560px){.who{display:none}}
 </style>
@@ -148,7 +154,7 @@ body.noauth{overflow:hidden}
 <body class="noauth">
 <nav>
   <a class="logo" href="#home">Bill <b>Buddy</b></a>
-    <div class="nr"><span class="who" id="who"></span><button class="btn ghost sm" id="bOut">Log out</button><button class="tg" id="tg" aria-label="Switch light or dark theme"></button><a class="btn" href="#people" id="cta">Let’s split</a></div>
+    <div class="nr"><span class="who" id="who"></span><button class="btn ghost sm" id="vChip" hidden>✉ Confirm email</button><button class="btn ghost sm" id="bOut">Log out</button><button class="tg" id="tg" aria-label="Switch light or dark theme"></button><a class="btn" href="#people" id="cta">Let’s split</a></div>
 </nav>
 
 <header class="hero" id="home">
@@ -223,7 +229,15 @@ body.noauth{overflow:hidden}
     <div class="alinks"><button type="button" class="lnk" id="aForgot">Forgot password?</button><button type="button" class="lnk" id="aBack" hidden>← Back to log in</button></div>
   </div>
 </div>
-<div id="vbar" hidden><span>Confirm your email <b id="vmail"></b> so you can reset your password if you forget it.</span><button class="btn sm" id="vResend">Resend email</button><button class="btn ghost sm" id="vChange">Change email</button><button class="lnk" id="vHide" aria-label="Hide this message">×</button></div>
+<div id="vbar" hidden role="dialog" aria-modal="true" aria-label="Confirm your email">
+  <div class="card vcard"><button class="lnk" id="vHide" aria-label="Close">×</button>
+    <h3>Confirm your email</h3>
+    <p>We sent a link to <b id="vmail"></b>. Open it to confirm, so you can reset your password if you ever forget it.</p>
+    <div class="vbtns"><button class="btn sm" id="vResend">Resend email</button><button class="btn ghost sm" id="vChange">Change email</button></div>
+    <p id="vMsg" role="status"></p>
+  </div>
+</div>
+
 <div class="wipe" id="wipe"></div>
 <div id="toast" role="status"></div>
 
@@ -333,8 +347,11 @@ const NOTE={login:"Your roommates and bills are private. Only you can see them a
   signup:"Create your private account. We email you a link to confirm your address, which also lets you reset a forgotten password.",
   forgot:"Enter the confirmed email of your account and we will send you a reset link.",reset:"Choose a new password for your account."};
 const GO={login:"Log in",signup:"Create account",forgot:"Send reset link",reset:"Save new password"};
-let vHide=false;
-function setVerif(j){$("#vmail").textContent=j&&j.email?"("+j.email+")":"";$("#vbar").hidden=!(j&&j.verified===false)||vHide}
+let vShown=false;
+const vm=(t,bad)=>{const m=$("#vMsg");m.textContent=t;m.style.color=bad?"var(--r)":"var(--g)"};
+function setVerif(j){const un=!!(j&&j.verified===false);$("#vmail").textContent=j&&j.email?j.email:"";$("#vChip").hidden=!un;
+  if(!un){$("#vbar").hidden=true;return}
+  if(!vShown){vShown=true;vm("");$("#vbar").hidden=false}}
 function setMode(m){mode=m;
   document.querySelectorAll(".atab").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
   document.querySelectorAll(".af").forEach(f=>f.hidden=!f.dataset.for.split(" ").includes(m));
@@ -345,7 +362,7 @@ function setMode(m){mode=m;
   $("#aErr").textContent="";$("#aOk").textContent="";
   const f=document.querySelector("#fAuth .af:not([hidden]) input");if(f)f.focus()}
 function clearReset(){if(RT){RT="";try{history.replaceState(null,"",location.pathname)}catch(e){}}}
-function lock(){ME="";$("#vbar").hidden=true;clearInterval(poll);S={r:[],e:[],n:0};VER=-1;render();if(curPg)closePage();
+function lock(){ME="";vShown=false;$("#vbar").hidden=true;$("#vChip").hidden=true;clearInterval(poll);S={r:[],e:[],n:0};VER=-1;render();if(curPg)closePage();
   $("#who").textContent="";document.body.classList.add("noauth");A.classList.add("show");setMode(RT?"reset":"login")}
 function enter(u,info){ME=u;setVerif(info);$("#who").textContent=u;A.classList.remove("show");document.body.classList.remove("noauth");
   VER=-1;refresh();clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)refresh()},8000)}
@@ -369,10 +386,11 @@ document.querySelectorAll(".atab").forEach(b=>b.onclick=()=>setMode(b.dataset.m)
 $("#aForgot").onclick=()=>setMode("forgot");
 $("#aBack").onclick=()=>{clearReset();setMode("login")};
 $("#bOut").onclick=async()=>{try{await authCall({action:"logout"})}catch(e){}lock();toast("Logged out")};
-$("#vResend").onclick=async()=>{try{await authCall({action:"resend"});toast("Confirmation email sent. Check your inbox and spam.")}catch(e){toast(e.message)}};
-$("#vChange").onclick=async()=>{const v=prompt("Your correct email address:");if(!v||!v.trim())return;
-  try{const j=await authCall({action:"changeEmail",email:v.trim()});setVerif(j);toast("Confirmation email sent to "+j.email)}catch(e){toast(e.message)}};
-$("#vHide").onclick=()=>{vHide=true;$("#vbar").hidden=true};
+$("#vChip").onclick=()=>{vm("");$("#vbar").hidden=false};
+$("#vResend").onclick=async()=>{vm("Sending…");try{await authCall({action:"resend"});vm("Confirmation email sent. Check your inbox and spam folder.")}catch(e){vm(e.message,true)}};
+$("#vChange").onclick=async()=>{const v=prompt("Your correct email address:");if(!v||!v.trim())return;vm("Sending…");
+  try{const j=await authCall({action:"changeEmail",email:v.trim()});$("#vmail").textContent=j.email;vm("Confirmation email sent to "+j.email+". Check inbox and spam.")}catch(e){vm(e.message,true)}};
+$("#vHide").onclick=()=>{$("#vbar").hidden=true};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 async function boot(){
   const VT=new URLSearchParams(location.search).get("verify");let vn="",vbad=false;
