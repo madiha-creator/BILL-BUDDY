@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill Buddy — Hostel Expense Splitter</title>
+<script>try{var t=localStorage.getItem("bbtheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="description" content="Split hostel bills in PKR and settle up with the fewest transfers.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
+<style>
+:root{--bg:#050505;--card:#18160f;--card2:#201d14;--line:#33301f;--tx:#f5efe0;--mut:#a39d88;--a:#f2a20c;--g:#4cc38a;--r:#ef6a5b;
+--f:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+html[data-theme=light]{color-scheme:light;--bg:#f4efe3;--card:#fffaf0;--card2:#eee6d2;--line:#d8ceb4;--tx:#1b1810;--mut:#6a634e;--a:#c47800;--g:#1f9d62;--r:#d6483a}
+:root{color-scheme:dark}
+/* ink-bleed theme switch (View Transitions) */
+@property --s{syntax:"<length>";inherits:true;initial-value:0px}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-group(root){animation-duration:1.3s}
+::view-transition-new(root){animation:ink 1.3s cubic-bezier(.65,0,.25,1) both}
+@keyframes ink{from{--s:0px}to{--s:190vmax}}
+.nr{display:flex;gap:10px;align-items:center}
+.tg{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer;display:grid;place-items:center;font-size:17px}
+.tg::before{content:"\263E"}
+html[data-theme=light] .tg::before{content:"\2600"}
+.tg:hover{border-color:var(--a)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 var(--f)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+nav{position:fixed;inset:0 0 auto;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 5vw;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}.logo b{color:var(--a)}
+.links{display:flex;gap:22px;font-size:14px;color:var(--mut)}.links a:hover{color:var(--tx)}
+.btn{background:var(--a);color:#1a1200;border:0;border-radius:10px;padding:10px 18px;font:700 14px var(--f);cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:12px}
+@media(max-width:760px){.links{display:none}}
+
+/* hero + device */
+.hero{min-height:100vh;overflow-x:clip;--p:0;--mx:0;--my:0}
+.stick{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:84px 3vw 40px;background:radial-gradient(55% 45% at 50% 75%,#f2a20c22,transparent 70%)}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin-bottom:14px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g)}
+h1{font-size:clamp(34px,7vw,84px);line-height:1.05;letter-spacing:-.035em;font-weight:700;transform:translateY(calc(var(--p)*-26px))}
+h1 u{text-decoration:none;color:var(--tx);border-bottom:3px solid var(--a)}
+.sub{color:var(--mut);max-width:500px;margin:10px auto 0;font-size:clamp(14px,1.9vw,17px)}
+.dev{perspective:1600px;margin-top:4vh;animation:fl 6s ease-in-out infinite;transition:transform .8s cubic-bezier(.7,0,.2,1),opacity .6s,filter .8s}
+@keyframes fl{50%{translate:0 -10px}}
+.hero.away .dev{transform:scale(1.35);opacity:0;filter:blur(8px)}
+.hero.away h1,.hero.away .sub,.hero.away .pill,.hero.away .tip{opacity:0;transition:opacity .4s}
+.tip{color:var(--mut);font-size:13px;margin-top:26px}
+.rig{--w:min(94vw,980px);width:var(--w);transform-style:preserve-3d;transform:rotateX(calc(26deg - var(--p)*24deg + var(--my)*-5deg)) rotateY(calc(var(--mx)*8deg)) scale(calc(.92 + var(--p)*.08))}
+.metal{position:relative;border-radius:20px;padding:12px;background:linear-gradient(145deg,#9a9ca0,#505256 38%,#2b2c2f 62%,#707276);box-shadow:inset 0 2px 1px #fff6,inset 0 -3px 4px #0008,0 12px 0 #151618,0 34px 50px #000c}
+.metal::before,.metal::after{content:"";position:absolute;top:6px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eee,#555 70%)}
+.metal::before{left:9px}.metal::after{right:9px}
+.lid{transform-origin:50% 100%;animation:open 1.3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes open{from{transform:rotateX(78deg);opacity:0}}
+.scr{position:relative;overflow:hidden;height:calc(var(--w)*.2);padding:calc(var(--w)*.023) calc(var(--w)*.03);text-align:left;border-radius:10px;background:#0a0907;box-shadow:inset 0 0 0 2px #000,inset 0 0 34px #000}
+.scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px)}
+.meta{display:flex;justify-content:space-between;font:max(7px,calc(var(--w)*.016)) Consolas,monospace;color:#8a7a52;letter-spacing:.08em}
+#tl{font:700 max(13px,calc(var(--w)*.043)) Consolas,"Courier New",monospace;color:#ffd58a;margin-top:calc(var(--w)*.02);min-height:1.3em;text-shadow:0 0 12px #f2a20c66}
+#tl::after{content:"";display:inline-block;width:2px;height:1em;background:var(--a);margin-left:3px;vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#ts{font:max(8px,calc(var(--w)*.018)) Consolas,monospace;color:#948c74;margin-top:4px}
+.coil{position:relative;z-index:1;width:34%;height:calc(var(--w)*.023);margin:-1px auto;border-radius:3px;background:repeating-linear-gradient(90deg,#ff9a2e 0 5px,#8a3d00 5px 7px);animation:gl 2s ease-in-out infinite alternate}
+@keyframes gl{from{box-shadow:0 0 10px #ff8a1f55}to{box-shadow:0 0 34px #ff8a1fd0}}
+.keys{padding:12px 12px 2px;border-radius:12px;background:#0f0f0f;box-shadow:inset 0 3px 9px #000}
+.kr{display:flex;gap:10px;margin-bottom:10px}
+.key{--c:#e8590c;position:relative;flex:1;height:calc(var(--w)*.16);border:0;border-radius:11px;cursor:pointer;color:#2a1200;font:800 calc(var(--w)*.055) var(--f);
+background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 76%,#000));box-shadow:0 7px 0 color-mix(in srgb,var(--c) 42%,#000),0 11px 12px #000a,inset 0 2px 1px #fff6;
+transition:transform .12s,box-shadow .12s;animation:drop .6s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i)*70ms + .8s)}
+.key small{position:absolute;bottom:calc(var(--w)*.013);left:0;right:0;font:700 max(6px,calc(var(--w)*.016))/1 var(--f);letter-spacing:.06em;opacity:.7}
+.key.dk{color:#f6d9bf}
+.key.down,.key:active{transform:translateY(6px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 42%,#000),0 2px 4px #000a,inset 0 2px 1px #fff4}
+.kr.s .key{height:calc(var(--w)*.1);font-size:calc(var(--w)*.033)}
+.kr.s .en{flex:2.6;font-size:calc(var(--w)*.018);letter-spacing:.06em;color:#e4e4e4}
+@keyframes drop{from{transform:translateY(-44px) scale(.7);opacity:0}}
+
+button.pill{background:none;cursor:pointer;font-family:inherit}
+.pill.bad i{background:var(--r);box-shadow:0 0 8px var(--r)}
+.hrow{display:flex;gap:10px;flex-wrap:wrap}.hrow input{flex:1;min-width:160px}.hrow .btn{white-space:nowrap}
+.house{margin-bottom:20px}
+/* pages */
+section.page{position:fixed;inset:0;z-index:70;overflow:auto;padding:84px max(5vw,calc((100vw - 1100px)/2)) 60px;background:var(--bg);visibility:hidden;clip-path:circle(0 at var(--cx,50%) var(--cy,50%));transition:clip-path .8s cubic-bezier(.7,0,.2,1),visibility 0s .8s}
+section.page.open{visibility:visible;clip-path:circle(150vmax at var(--cx,50%) var(--cy,50%));transition:clip-path .8s cubic-bezier(.7,0,.2,1),visibility 0s}
+.wipe{position:fixed;inset:0;z-index:65;pointer-events:none;background:var(--wc,#f2a20c);clip-path:circle(0 at var(--cx,50%) var(--cy,50%));transition:clip-path .7s cubic-bezier(.7,0,.2,1)}
+.wipe.go{clip-path:circle(150vmax at var(--cx,50%) var(--cy,50%))}
+.page.open>*{animation:up .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.45s + var(--n,0)*70ms)}
+@keyframes up{from{opacity:0;transform:translateY(26px)}}
+.back{margin-bottom:22px}
+/* sections */
+main{padding:0}
+section{padding-top:84px}
+h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.03em;margin-bottom:6px}
+.lead{color:var(--mut);margin-bottom:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:17px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:15px var(--f)}
+form .btn{margin-top:16px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:5px 6px 5px 12px;font-size:14px}
+.chip button{background:#0003;border:0;color:var(--mut);border-radius:50%;width:22px;height:22px;cursor:pointer}
+.chip button:hover{color:var(--r)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.m b{display:block;font-size:26px;letter-spacing:-.02em;margin:2px 0}.m span,.m small{color:var(--mut);font-size:13px}
+.tools{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:13px}.r{text-align:right}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:34px;text-align:center;color:var(--mut)}.empty b{display:block;color:var(--tx);font-size:18px;margin-bottom:4px}
+.bals{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px}
+.bals .card{border-top:3px solid var(--line)}.bals .pos{border-top-color:var(--g)}.bals .neg{border-top-color:var(--r)}
+.bals b{font-size:22px}.pos b{color:var(--g)}.neg b{color:var(--r)}.bals small{display:block;color:var(--mut)}
+.tr{display:flex;align-items:center;gap:12px;padding:14px 18px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tr .amt{margin-left:auto;font-weight:800;color:var(--a)}
+.bar{display:grid;grid-template-columns:130px 1fr 90px;gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
+.bar i{display:block;height:16px;border-radius:5px;background:linear-gradient(90deg,var(--a),#ffc04d)}
+pre{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:14px;font:13px/1.6 Consolas,monospace;white-space:pre-wrap;margin-bottom:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:var(--a);color:#1a1200;font-weight:700;padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;z-index:99;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--mut);padding:30px;border-top:1px solid var(--line);font-size:13px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lid,.key,.dev,.coil{animation:none}.key{transition:none}}
+/* login screen */
+body.noauth{overflow:hidden}
+#auth{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:20px;background:var(--bg);overflow:auto}
+#auth.show{display:grid}
+.acard{width:min(420px,100%)}
+.atabs{display:flex;gap:8px;margin-bottom:4px}
+.atab{flex:1}.atab.on{background:var(--a);color:#1a1200;border-color:var(--a)}
+#aErr{color:var(--r);font-size:13px;min-height:18px;margin-top:10px}
+#aOk{color:var(--g);font-size:13px}
+#aErr:empty,#aOk:empty{display:none}
+[hidden]{display:none!important}
+.lnk{background:none;border:0;color:var(--a);cursor:pointer;font:600 13px var(--f);padding:12px 0 0}
+.lnk:hover{text-decoration:underline}
+#vbar{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:85;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:min(94vw,660px);background:var(--card);border:1px solid var(--a);border-radius:12px;padding:10px 14px;font-size:13px;box-shadow:0 8px 30px #0006}
+#vbar b{color:var(--a);word-break:break-all}
+#vHide{padding:0 4px;font-size:20px;color:var(--mut);line-height:1}
+.who{font-size:13px;color:var(--mut);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:560px){.who{display:none}}
+</style>
+</head>
+<body class="noauth">
+<nav>
+  <a class="logo" href="#home">Bill <b>Buddy</b></a>
+    <div class="nr"><span class="who" id="who"></span><button class="btn ghost sm" id="bOut">Log out</button><button class="tg" id="tg" aria-label="Switch light or dark theme"></button><a class="btn" href="#people" id="cta">Let’s split</a></div>
+</nav>
+
+<header class="hero" id="home">
+  <div class="stick">
+    <div class="pill" id="pill"><i></i><span id="pt">Connecting…</span></div>
+    <h1>Hi, I’m <u>Bill Buddy</u></h1>
+    <p class="sub">A roommate who does the maths: split hostel bills in PKR and settle up with the fewest transfers.</p>
+    <div class="dev"><div class="rig">
+      <div class="lid metal"><div class="scr"><div class="meta"><span>BILL BUDDY / LIVE LEDGER</span><span>READY</span></div><div id="tl"></div><div id="ts"></div></div></div>
+      <div class="coil"></div>
+      <div class="tray metal"><div class="keys" id="keys"></div></div>
+    </div></div>
+    <p class="tip">Press a key to open that page</p>
+  </div>
+</header>
+
+<main>
+<section class="page" id="people">
+  <h2>Set up the house</h2>
+  <p class="lead">Add your roommates, then log each bill as it comes in.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Roommates</h3>
+      <form id="fRm"><label for="rmName">Roommate name</label><input id="rmName" placeholder="e.g. Ben" autocomplete="off"><button class="btn">Add roommate</button></form>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="card">
+      <h3>Add expense</h3>
+      <form id="fEx">
+        <label for="exTitle">Title (optional)</label><input id="exTitle" placeholder="e.g. Electricity bill, October">
+        <label for="exCat">Category</label><select id="exCat"></select>
+        <label for="exAmt">Amount (PKR)</label><input id="exAmt" type="number" min="0" step="0.01" inputmode="decimal">
+        <label for="exPaid">Paid by</label><select id="exPaid"></select>
+        <label for="exDate">Date</label><input id="exDate" type="date">
+        <button class="btn">Add expense</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="expenses">
+  <h2>Overview &amp; expenses</h2>
+  <div class="tools"><button class="btn" id="bSample">Load sample data</button><button class="btn ghost" id="bReset">Reset all</button></div>
+  <div class="metrics" id="metrics"></div>
+  <div class="card tw" id="ledger"></div>
+</section>
+
+<section class="page" id="settle">
+  <h2>Smart settlement</h2>
+  <p class="lead">Net balance = paid − share. Largest debtor pays the largest creditor until everyone is square.</p>
+  <div id="settleBox"></div>
+</section>
+
+<section class="page" id="export">
+  <h2>Charts &amp; export</h2>
+  <div id="exportBox"></div>
+</section>
+</main>
+<footer>Bill Buddy · hostel expense splitter · your data stays private to your account</footer>
+<div id="auth" class="show" role="dialog" aria-modal="true" aria-label="Log in">
+  <div class="card acard">
+    <h3 style="font-size:24px;margin-bottom:4px">Bill <span style="color:var(--a)">Buddy</span></h3>
+    <div class="atabs" id="aTabs"><button type="button" class="btn ghost atab on" data-m="login">Log in</button><button type="button" class="btn ghost atab" data-m="signup">Sign up</button></div>
+    <form id="fAuth" novalidate>
+      <p class="lead" id="aNote" style="margin:6px 0 0"></p>
+      <div class="af" data-for="login signup"><label for="aUser">Username</label><input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></div>
+      <div class="af" data-for="signup forgot"><label for="aMail">Email</label><input id="aMail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254"></div>
+      <div class="af" data-for="login signup reset"><label for="aPass" id="aPassL">Password (min 8 characters)</label><input id="aPass" type="password" autocomplete="current-password" maxlength="200"></div>
+      <p id="aErr" role="alert"></p><p id="aOk" role="status"></p>
+      <button class="btn" id="aGo">Log in</button>
+    </form>
+    <div class="alinks"><button type="button" class="lnk" id="aForgot">Forgot password?</button><button type="button" class="lnk" id="aBack" hidden>← Back to log in</button></div>
+  </div>
+</div>
+<div id="vbar" hidden><span>Confirm your email <b id="vmail"></b> so you can reset your password if you forget it.</span><button class="btn sm" id="vResend">Resend email</button><button class="btn ghost sm" id="vChange">Change email</button><button class="lnk" id="vHide" aria-label="Hide this message">×</button></div>
+<div class="wipe" id="wipe"></div>
+<div id="toast" role="status"></div>
+
+<script>
+const CATS=["Electricity/WAPDA","Internet","Groceries","Water/Gas","Rent","Other"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* live state: every change goes to /api/room, which only ever uses the logged-in user's own ledger */
+let S={r:[],e:[],n:0},ME="",VER=-1,failed=false,poll;
+async function call(body){
+  const r=body?await fetch("/api/room",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+              :await fetch("/api/room?v="+VER,{cache:"no-store"});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401){lock();throw new Error("Please log in again")}
+  if(!r.ok)throw new Error(j.error||"Server error ("+r.status+")");
+  return j}
+function apply(j){if(j.same)return;S={r:j.r,e:j.e,n:0};VER=j.v;render()}
+function sync(ok,msg){const p=$("#pill");p.classList.toggle("bad",!ok);
+  $("#pt").textContent=ok?"Private · only you can see this data":(msg||"Can't reach the server");
+  if(!ok&&!failed)toast(msg||"Can't reach the server");failed=!ok}
+async function refresh(){if(!ME)return;try{apply(await call());sync(true)}catch(e){sync(false,e.message)}}
+async function act(body,ok){try{apply(await call(body));sync(true);if(ok)toast(ok)}catch(e){toast(e.message)}}
+const toP=a=>Math.round(parseFloat(a)*100);
+const rs=p=>{const a=Math.abs(p),s=p<0?"-":"";return s+"Rs. "+(a%100?(a/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):(a/100).toLocaleString("en-US"))};
+const sg=p=>p===0?"Rs. 0":(p>0?"+":"−")+rs(Math.abs(p));
+const fd=i=>new Date(i+"T00:00:00Z").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"});
+const iso=d=>d.toISOString().slice(0,10);
+let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2200)};
+
+function balances(){
+  const n=S.r.length,total=S.e.reduce((s,e)=>s+e.paisa,0),paid={},share={},net={};
+  S.r.forEach(r=>paid[r]=0);S.e.forEach(e=>{if(e.by in paid)paid[e.by]+=e.paisa});
+  const base=n?Math.floor(total/n):0,rem=n?total%n:0;
+  S.r.forEach((r,i)=>{share[r]=base+(i<rem?1:0);net[r]=paid[r]-share[r]});
+  return{total,n,paid,share,net};
+}
+function settle(net){
+  const c={},d={},out=[];
+  for(const k in net){if(net[k]>0)c[k]=net[k];else if(net[k]<0)d[k]=-net[k]}
+  const mx=o=>Object.keys(o).reduce((a,b)=>o[b]>o[a]?b:a);
+  while(Object.keys(c).length&&Object.keys(d).length){
+    const x=mx(d),y=mx(c),a=Math.min(d[x],c[y]);
+    out.push([x,y,a]);d[x]-=a;c[y]-=a;
+    if(!d[x])delete d[x];if(!c[y])delete c[y];
+  }
+  return out;
+}
+function summary(b,tr){
+  const L=["*Bill Buddy - Hostel Expense Summary*","📅 "+fd(iso(new Date())),"","💰 Total: "+rs(b.total),"🧾 Bills: "+S.e.length,
+  "👥 Roommates: "+b.n+(b.n?" | Share each: "+rs(Math.round(b.total/b.n)):""),"","*Paid so far*"];
+  S.r.forEach(r=>L.push("- "+r+": "+rs(b.paid[r])));
+  L.push("","*Settlement*");
+  tr.length?tr.forEach(t=>L.push("➡️ "+t[0]+" pays "+t[1]+" "+rs(t[2]))):L.push("✅ Everyone is settled up!");
+  return L.join("\n");
+}
+const empty=(a,b)=>`<div class="empty"><b>${a}</b>${b}</div>`;
+
+function render(){
+  const b=balances(),n=b.n,top=S.e.reduce((m,e)=>!m||e.paisa>m.paisa?e:m,null);
+  $("#chips").innerHTML=S.r.length?S.r.map(r=>{const used=S.e.some(e=>e.by===r);
+    return`<span class="chip">${esc(r)}${used?"":`<button data-rm="${esc(r)}" aria-label="Remove ${esc(r)}">×</button>`}</span>`}).join(""):'<span class="lead" style="margin:0">No roommates yet. Add at least one to start.</span>';
+  const ps=$("#exPaid"),pv=ps.value;
+  ps.innerHTML=S.r.length?S.r.map(r=>`<option>${esc(r)}</option>`).join(""):"<option value=''>—</option>";
+  if(S.r.includes(pv))ps.value=pv;
+
+  const M=[["Total expenses",rs(b.total),"across "+S.e.length+" bills"],
+    ["Average share / person",n?rs(Math.round(b.total/n)):"—",n?"split between "+n+" roommates":"add roommates"],
+    ["Total bills",S.e.length,"logged so far"],
+    ["Highest expense",top?rs(top.paisa):"—",top?esc(top.title)+" · "+esc(top.by):"nothing yet"]];
+  $("#metrics").innerHTML=M.map(m=>`<div class="card m"><span>${m[0]}</span><b>${m[1]}</b><small>${m[2]}</small></div>`).join("");
+
+  const rows=[...S.e].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);
+  $("#ledger").innerHTML=rows.length?`<table><thead><tr><th>#</th><th>Date</th><th>Expense</th><th>Category</th><th>Paid by</th><th class="r">Amount</th><th></th></tr></thead><tbody>`+
+    rows.map(e=>`<tr><td>${e.id}</td><td>${fd(e.date)}</td><td>${esc(e.title)}</td><td>${esc(e.cat)}</td><td>${esc(e.by)}</td><td class="r">${rs(e.paisa)}</td><td class="r"><button class="btn ghost sm" data-del="${e.id}">Delete</button></td></tr>`).join("")+`</tbody></table>`
+    :empty("No expenses yet","Press “Load sample data” or add your first bill above.");
+
+  if(!n||!S.e.length){$("#settleBox").innerHTML=empty("Nothing to settle","Add roommates and at least one expense to see who owes whom.");
+    $("#exportBox").innerHTML=empty("No data to chart","Charts and the WhatsApp summary appear once you add expenses.");return}
+  const tr=settle(b.net);
+  $("#settleBox").innerHTML=`<div class="bals">`+S.r.map(r=>{const v=b.net[r];return`<div class="card ${v>0?"pos":v<0?"neg":""}"><h3>${esc(r)}</h3><b>${sg(v)}</b><small>Paid ${rs(b.paid[r])} · Share ${rs(b.share[r])}</small></div>`}).join("")+`</div>
+  <h3 style="margin-bottom:12px">Minimum transfers needed: ${tr.length}</h3>`+
+  (tr.length?tr.map(t=>`<div class="tr"><span>${esc(t[0])} pays ${esc(t[1])}</span><span class="amt">${rs(t[2])}</span></div>`).join(""):'<div class="empty"><b>Everyone is settled up</b>No transfers needed.</div>');
+
+  const ct={};S.e.forEach(e=>ct[e.cat]=(ct[e.cat]||0)+e.paisa);
+  const ent=Object.entries(ct).sort((x,y)=>y[1]-x[1]),mx=ent[0][1];
+  $("#exportBox").innerHTML=`<div class="grid2"><div class="card"><h3>Spend by category (PKR)</h3>`+
+    ent.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${Math.max(3,v/mx*100)}%"></i><span class="r">${rs(v)}</span></div>`).join("")+
+    `</div><div class="card"><h3>WhatsApp-ready summary</h3><pre id="wa">${esc(summary(b,tr))}</pre>
+    <div class="tools" style="margin:0"><button class="btn" id="bCopy">Copy summary</button><button class="btn ghost" id="bCsv">Download expenses CSV</button></div></div></div>`;
+}
+
+/* actions */
+$("#fRm").onsubmit=e=>{e.preventDefault();
+  const v=$("#rmName").value.trim();
+  if(!v)return toast("Enter a name first");
+  act({action:"addRoommate",name:v},v+" added");$("#rmName").value=""};
+$("#fEx").onsubmit=e=>{e.preventDefault();
+  if(!S.r.length)return toast("Add at least one roommate first");
+  const a=parseFloat($("#exAmt").value);
+  if(!(a>0))return toast("Amount must be greater than zero");
+  const cat=$("#exCat").value,title=$("#exTitle").value.trim()||cat;
+  act({action:"addExpense",title,cat,paisa:toP(a),by:$("#exPaid").value,date:$("#exDate").value||iso(new Date())},"Added "+title+" — "+rs(toP(a)));
+  $("#exTitle").value="";$("#exAmt").value=""};
+/* accounts: every person logs in and only ever sees their own ledger */
+let mode="login",RT=new URLSearchParams(location.search).get("reset")||"";const A=$("#auth");
+const NOTE={login:"Your roommates and bills are private. Only you can see them after you log in.",
+  signup:"Create your private account. We email you a link to confirm your address, which also lets you reset a forgotten password.",
+  forgot:"Enter the confirmed email of your account and we will send you a reset link.",reset:"Choose a new password for your account."};
+const GO={login:"Log in",signup:"Create account",forgot:"Send reset link",reset:"Save new password"};
+let vHide=false;
+function setVerif(j){$("#vmail").textContent=j&&j.email?"("+j.email+")":"";$("#vbar").hidden=!(j&&j.verified===false)||vHide}
+function setMode(m){mode=m;
+  document.querySelectorAll(".atab").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  document.querySelectorAll(".af").forEach(f=>f.hidden=!f.dataset.for.split(" ").includes(m));
+  $("#aTabs").hidden=m==="forgot"||m==="reset";$("#aForgot").hidden=m!=="login";$("#aBack").hidden=m!=="forgot"&&m!=="reset";
+  $("#aNote").textContent=NOTE[m];$("#aGo").textContent=GO[m];
+  $("#aPassL").textContent=m==="reset"?"New password (min 8 characters)":"Password (min 8 characters)";
+  $("#aPass").autocomplete=m==="login"?"current-password":"new-password";
+  $("#aErr").textContent="";$("#aOk").textContent="";
+  const f=document.querySelector("#fAuth .af:not([hidden]) input");if(f)f.focus()}
+function clearReset(){if(RT){RT="";try{history.replaceState(null,"",location.pathname)}catch(e){}}}
+function lock(){ME="";$("#vbar").hidden=true;clearInterval(poll);S={r:[],e:[],n:0};VER=-1;render();if(curPg)closePage();
+  $("#who").textContent="";document.body.classList.add("noauth");A.classList.add("show");setMode(RT?"reset":"login")}
+function enter(u,info){ME=u;setVerif(info);$("#who").textContent=u;A.classList.remove("show");document.body.classList.remove("noauth");
+  VER=-1;refresh();clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)refresh()},8000)}
+async function authCall(body){
+  const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(j.error||"Server error ("+r.status+")");return j}
+$("#fAuth").onsubmit=async e=>{e.preventDefault();const b=$("#aGo");b.disabled=true;$("#aErr").textContent="";$("#aOk").textContent="";
+  try{
+    if(mode==="forgot"){
+      await authCall({action:"forgot",email:$("#aMail").value});
+      $("#aOk").textContent="If that email has an account, a reset link is on its way. Check your spam folder too."}
+    else{
+      const body=mode==="reset"?{action:"reset",token:RT,password:$("#aPass").value}
+        :{action:mode,username:$("#aUser").value,email:$("#aMail").value,password:$("#aPass").value};
+      const j=await authCall(body);$("#aPass").value="";
+      const msg=mode==="login"?"Welcome back, "+j.user:mode==="signup"?"Account created":"Password updated";
+      clearReset();enter(j.user,j);toast(msg)}
+  }catch(err){$("#aErr").textContent=err.message}finally{b.disabled=false}};
+document.querySelectorAll(".atab").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$("#aForgot").onclick=()=>setMode("forgot");
+$("#aBack").onclick=()=>{clearReset();setMode("login")};
+$("#bOut").onclick=async()=>{try{await authCall({action:"logout"})}catch(e){}lock();toast("Logged out")};
+$("#vResend").onclick=async()=>{try{await authCall({action:"resend"});toast("Confirmation email sent. Check your inbox and spam.")}catch(e){toast(e.message)}};
+$("#vChange").onclick=async()=>{const v=prompt("Your correct email address:");if(!v||!v.trim())return;
+  try{const j=await authCall({action:"changeEmail",email:v.trim()});setVerif(j);toast("Confirmation email sent to "+j.email)}catch(e){toast(e.message)}};
+$("#vHide").onclick=()=>{vHide=true;$("#vbar").hidden=true};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+async function boot(){
+  const VT=new URLSearchParams(location.search).get("verify");let vn="",vbad=false;
+  if(VT){try{await authCall({action:"verify",token:VT});vn="Email confirmed ✓"}catch(e){vn=e.message;vbad=true}
+    try{history.replaceState(null,"",location.pathname)}catch(e){}}
+  const note=()=>{if(!vn)return;if(A.classList.contains("show"))(vbad?$("#aErr"):$("#aOk")).textContent=vn;else toast(vn)};
+  if(RT){lock();note();return}
+  try{const r=await fetch("/api/auth",{cache:"no-store"}),j=await r.json();j.user?enter(j.user,j):lock();note()}
+  catch(e){lock();$("#aErr").textContent="Can't reach the server"}}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.rm){act({action:"removeRoommate",name:t.dataset.rm},t.dataset.rm+" removed")}
+  else if(t.dataset.del){act({action:"deleteExpense",id:+t.dataset.del},"Expense deleted")}
+  else if(t.id==="bCopy"){navigator.clipboard.writeText($("#wa").textContent).then(()=>toast("Summary copied"),()=>toast("Copy failed — select the text manually"))}
+  else if(t.id==="bCsv"){
+    const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+    const rows=[...S.e].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).map(x=>[x.date,q(x.title),q(x.cat),q(x.by),(x.paisa/100).toFixed(2)].join(","));
+    const blob=new Blob(["\ufeff"+["Date,Expense,Category,Paid By,Amount (PKR)",...rows].join("\n")],{type:"text/csv"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bill_buddy_expenses.csv";a.click();URL.revokeObjectURL(a.href)}
+});
+$("#bSample").onclick=()=>act({action:"sample"},"Sample data loaded: 4 roommates, 7 bills");
+$("#bReset").onclick=()=>{if(confirm("Delete every roommate and bill in your account?"))act({action:"reset"},"Everything cleared")};
+
+/* init */
+$("#exCat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+$("#exDate").value=iso(new Date());
+
+/* device */
+const KEYS=[
+["B","#e8590c","ROOMMATES","pg:people","Roommates","Add everyone and log each bill."],
+["I","#f2a20c","EXPENSES","pg:expenses","Expenses","Totals and every bill, newest first."],
+["L","#f1e6cf","SETTLEMENT","pg:settle","Settlement","Fewest transfers, no awkward maths."],
+["L","#2f6b2a","EXPORT","pg:export","Charts & export","Spend chart, WhatsApp text, CSV.","dk"],
+["B","#e9a3c9","SAMPLE","sample","Sample data","4 roommates, 7 bills."],
+["U","#5b2a14","TOTAL","total","","","dk"],
+["D","#e8590c","CSV","csv","Export to CSV","Opens cleanly in Excel."],
+["D","#f2c400","COPY","copy","Copy summary","WhatsApp-ready text."],
+["Y","#e9a3c9","ADD","pg:people","Add a bill","Jump to the form."],
+["↵ LET’S SPLIT","#222","START","pg:expenses","Let’s split.","Opening your expenses.","dk en"]];
+const kEls=[],hero=$("#home"),wipe=$("#wipe");let tok=0,last=0,cur=0,n=0,curPg=null,wt;
+const msg=k=>{if(k[3]==="total"){const b=balances();return["Total "+rs(b.total),S.e.length+" bills · "+S.r.length+" roommates"]}return[k[4],k[5]]};
+function type(t,sub){const my=++tok,a=$("#tl"),b=$("#ts");a.textContent="";b.textContent="";let i=0;
+  (function go(){if(my!==tok)return;if(i<=t.length){a.textContent=t.slice(0,i++);setTimeout(go,36)}else b.textContent=sub})()}
+
+/* page transition: coloured circle wipes out from the pressed key */
+function openPage(id,el,color){
+  if(curPg)return;const pg=document.getElementById(id);curPg=pg;
+  const r=el.getBoundingClientRect(),cx=(r.left+r.width/2)+"px",cy=(r.top+r.height/2)+"px";
+  [wipe,pg].forEach(x=>{x.style.setProperty("--cx",cx);x.style.setProperty("--cy",cy)});
+  wipe.style.setProperty("--wc",color);pg.scrollTop=0;
+  hero.classList.add("away");wipe.classList.add("go");clearTimeout(wt);
+  setTimeout(()=>{pg.classList.add("open");document.body.style.overflow="hidden"},140);
+  wt=setTimeout(()=>wipe.classList.remove("go"),1000);
+}
+function closePage(){
+  if(!curPg)return;const pg=curPg;curPg=null;clearTimeout(wt);
+  wipe.style.transition="none";wipe.classList.add("go");void wipe.offsetHeight;wipe.style.transition="";
+  hero.classList.remove("away");document.body.style.overflow="";pg.classList.remove("open");
+  wt=setTimeout(()=>wipe.classList.remove("go"),140);
+}
+document.querySelectorAll(".page").forEach(p=>{
+  const b=document.createElement("button");b.className="btn ghost back";b.textContent="← Back to keyboard";b.onclick=closePage;p.prepend(b);
+  [...p.children].forEach((c,i)=>c.style.setProperty("--n",i))});
+addEventListener("keydown",e=>{if(e.key==="Escape")closePage()});
+$("#cta").onclick=e=>{e.preventDefault();openPage("people",$("#cta"),"#f2a20c")};
+
+function press(i,real){
+  const k=KEYS[i],el=kEls[i],a=k[3];el.classList.add("down");setTimeout(()=>el.classList.remove("down"),170);
+  let [t,sub]=msg(k);
+  if(real&&(a==="csv"||a==="copy")&&!S.e.length){t="Nothing yet";sub="Add a bill first."}
+  type(t,sub);
+  if(!real)return;
+  const col=k[1]==="#222"?"#f2a20c":k[1];
+  if(a.startsWith("pg:"))setTimeout(()=>openPage(a.slice(3),el,col),380);
+  else if(a==="sample"){$("#bSample").click();setTimeout(()=>openPage("expenses",el,col),380)}
+  else if(a==="csv"&&S.e.length)setTimeout(()=>$("#bCsv").click(),50);
+  else if(a==="copy"&&S.e.length){const b=balances();navigator.clipboard.writeText(summary(b,settle(b.net))).then(()=>toast("Summary copied"),()=>toast("Copy failed"))}
+}
+[KEYS.slice(0,4),KEYS.slice(4)].forEach((r,ri)=>{
+  const d=document.createElement("div");d.className="kr"+(ri?" s":"");
+  r.forEach(k=>{const i=n++,b=document.createElement("button");
+    b.className="key"+(k[6]?" "+k[6]:"");b.style.cssText="--c:"+k[1]+";--i:"+i;b.setAttribute("aria-label",k[2]);b.title=k[2];
+    b.innerHTML=k[0]+(ri?"":"<small>"+k[2]+"</small>");
+    b.onclick=()=>{last=Date.now();press(i,true)};
+    b.onmouseenter=()=>{last=Date.now();const m=msg(k);type(m[0],m[1])};
+    d.appendChild(b);kEls.push(b)});
+  $("#keys").appendChild(d)});
+setTimeout(()=>type("Bill Buddy","Split hostel bills. Settle with the fewest transfers."),1000);
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)
+  setInterval(()=>{if(curPg||Date.now()-last<7000||scrollY>innerHeight*.8)return;press(cur++%9,false)},2800);
+function onScroll(){hero.style.setProperty("--p",Math.min(1,Math.max(0,scrollY/(innerHeight*.7))).toFixed(3))}
+addEventListener("scroll",onScroll,{passive:true});
+hero.addEventListener("mousemove",e=>{hero.style.setProperty("--mx",(e.clientX/innerWidth-.5).toFixed(3));hero.style.setProperty("--my",(e.clientY/innerHeight-.5).toFixed(3))});
+/* theme: ink-bleed toggle */
+const BL=[[0,0,.85],[.5,-.2,.55],[-.45,.3,.5],[.1,.55,.5],[-.2,-.55,.45],[.65,.35,.35],[-.65,-.2,.38],[.3,-.7,.3],[-.3,.7,.3]];
+const mk=BL.map(([dx,dy,r])=>`radial-gradient(circle at calc(var(--x) + var(--s)*${dx}) calc(var(--y) + var(--s)*${dy}),#000 calc(var(--s)*${r}),#0000 calc(var(--s)*${r} + 3px))`).join(",");
+const ik=document.createElement("style");ik.textContent=`::view-transition-new(root){-webkit-mask-image:${mk};mask-image:${mk}}`;document.head.appendChild(ik);
+const setTheme=t=>{document.documentElement.dataset.theme=t;try{localStorage.setItem("bbtheme",t)}catch(e){}};
+$("#tg").onclick=e=>{
+  const t=document.documentElement.dataset.theme==="light"?"dark":"light",r=e.currentTarget.getBoundingClientRect(),d=document.documentElement.style;
+  d.setProperty("--x",(r.left+r.width/2)+"px");d.setProperty("--y",(r.top+r.height/2)+"px");
+  if(!document.startViewTransition||matchMedia("(prefers-reduced-motion:reduce)").matches)return setTheme(t);
+  document.startViewTransition(()=>setTheme(t));
+};
+onScroll();render();boot();
+</script>
+</body>
+</html>
